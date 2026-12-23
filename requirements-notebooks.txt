@@ -1,0 +1,8 @@
+-r requirements-core.txt
+-r requirements-optional.txt
+
+# Notebook execution and widgets.
+ipywidgets>=8,<9
+jupyter>=1,<2
+nbformat>=5.10,<6
+pytest>=8,<10

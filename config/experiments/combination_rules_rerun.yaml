@@ -1,0 +1,198 @@
+# Separate experiment family for the corrected combination-rule rerun.
+# Full runs require compatible B1 artifacts in this experiment family.
+schema_version: 1
+experiment_id: xai_bgc_combination_ablation_rerun_001
+project_version: final
+output_root: outputs/combination_reruns
+
+datasets: [banking77, clinc150, snips, atis, topv2]
+classifiers: [logistic, rbf_svm]
+classifier_protocol:
+  logistic: multinomial_log_loss
+  rbf_svm: rbf_svc_probability_true
+random_seeds: [42]
+methods: [b1, b2, b3, b4, b4_selected, b5, b5_top3, b5_clarification_k1, b5_clarification_k5, bgc_k1, bgc_k5]
+
+model:
+  embedding_model: intfloat/e5-base
+  embedding_prefix: none
+  embedding_normalize: false
+  embedding_device: auto
+  batch_size: 64
+  # Kept for backward compatibility with earlier specs; the explicit
+  # classifier_hyperparameters below are the executable source of truth.
+  logistic_max_iter: 1000
+  classifier_hyperparameters:
+    logistic:
+      max_iter: 1000
+    rbf_svm:
+      kernel: rbf
+      probability: true
+  cache_embeddings: true
+  embedding_cache: outputs/research_runs/_embedding_cache
+
+calibration:
+  # Positive thresholds prevent zero-belief leaves from passing by default.
+  minimum_threshold: 0.01
+  objective: weighted_f1
+  tie_break: first
+  allow_zero_thresholds: false
+  # Two zero leaves make the exactly-one-leaf gate impossible to satisfy.
+  allow_non_committing_cell: false
+
+data_protocol:
+  train_split: train
+  evaluation_split: test
+  # Retained for the alternative held-out protocol; inactive for the final
+  # train-cross-fitted threshold source below.
+  calibration_fraction: 0.20
+  calibration_source: out_of_fold_train
+  cross_fit_folds: 5
+  fit_on_full_train: true
+  threshold_source: train_cross_fit
+  prediction_source: model_predict
+  oos_policy: exclude_clinc_oos
+  # CLINC OOS is outside the 150-intent classification task.  The dataset
+  # adapter excludes it before inference, and metrics use the same denominator.
+  unseen_test_label_policy: exclude_clinc_oos
+  report_seen_class_accuracy: true
+
+hybrid:
+  include_internal_thresholds: false
+  max_options: 3
+  turn_budgets: [1, 5]
+  question_policies: [hierarchy, flat_top_k]
+  topology_semantics: bgc_agent
+  option_order: seeded_random
+  option_rendering: embedded
+  # HCD is the canonical BGC rule. The remaining registered rules are
+  # evaluated in this completed combination-rule ablation family.
+  combination_rules:
+    - hcd
+    - flat_dempster
+    - hier_dempster
+    - lca
+    - discounted_dempster
+    - pcr5
+    - linear_pool
+    - replace_reply
+    - no_update
+    - yager
+    - dubois_prade
+    - smets
+    - murphy
+
+baselines:
+  b2_coverage_match: bgc_k5
+  b3_top_k: 5
+  # Fixed, predeclared primary B4 operating points.  They are reported
+  # independently and are never selected per dataset/backbone.
+  b4_primary_alphas: [0.01, 0.10]
+  # The following grid belongs only to the separately labelled B4-selected
+  # sensitivity condition.
+  b4_alphas: [0.01, 0.03, 0.05, 0.10]
+  b4_selection_metric: final_accuracy
+  b4_selection_split: calibration
+  b4_selection_tie_break: smallest_alpha
+  b4:
+    methodological_source: https://github.com/florisdenhengst/cicc.git
+    original_project_source: https://github.com/florisdenhengst/cicc.git
+    implementation: in_repo_lac_split_conformal
+    conformity_score: 1_minus_probability_of_true_label
+    quantile: finite_sample_higher
+    candidate_order: descending_classifier_probability_stable_ties
+    multi_label_resolution_turns: 1
+    empty_set_policy: classifier_argmax
+    unmappable_reply_policy: highest_probability_label_in_set
+
+llm:
+  # Study 1 simulated user for B3, B4, BGC, and B5-clarification.
+  # The original benchmark used gpt-4.1-nano. This separate combination
+  # ablation family uses the currently available gpt-6-luna model; its
+  # results are not merged with the original benchmark tables.
+  simulated_user_model: gpt-6-luna
+  simulated_user_pilot_models:
+    - gpt-6-luna
+  response_naturalizer_model: gpt-5-nano-2025-08-07
+  response_naturalizer_pilot_models:
+    - gpt-5-nano-2025-08-07
+  direct_classifier_model: gpt-4o-mini-2024-07-18
+  direct_classifier_temperature: 0.0
+  direct_classifier_max_output_tokens: 32
+  b5_clarification_controller_temperature: 0.0
+  b5_clarification_controller_max_output_tokens: 256
+  # The naturalizer is used only by the Streamlit presentation layer; it is
+  # not used to generate Study 1 predictions, replies, or metrics.
+  response_naturalizer_temperature: 0.6
+  response_naturalizer_max_output_tokens: 400
+  in_context_examples: 0
+  temperature: 0.01
+  simulated_user_max_output_tokens: 256
+  rate_limit_delay_seconds: 0.25
+  max_retries: 6
+  request_timeout_seconds: 60
+  response_cache: outputs/research_runs/response_cache_final_v1
+
+reproducibility:
+  seed_policy:
+    benchmark_seed: 42
+    selection_rule: fixed_after_archived_five_seed_history
+    historical_candidates: [42, 43, 44, 45, 46]
+    historical_family: xai_bgc_v4_history_001
+    historical_family_status: incomplete_archived_diagnostic
+    final_seed_rationale: selected_after_historical_artifact_analysis_as_compatibility_and_pilot_anchor
+    seeded_components:
+      - classifier_random_state
+      - cross_fit_fold_assignment
+      - option_order
+      - bootstrap_resampling
+  hyperparameter_policy:
+    classifier_search: none
+    embedding_model_search: none
+    llm_prompt_demonstrations: 0
+    b4_primary_selection: predeclared_fixed_alphas
+    b4_selected_selection: calibration_final_accuracy_then_smallest_alpha
+  source_data:
+    dataset_revisions: src/data/dataset_config.py
+    hierarchies: config/hierarchies
+    preprocessing: strip_whitespace_only
+  dependency_contract:
+    core_requirements: requirements-core.txt
+    optional_requirements: requirements-optional.txt
+    b4_runtime_module: src/experiments/baselines.py
+    mapie_status: declared_optional_dependency_not_used_by_active_b4_path
+
+metrics:
+  primary: final_accuracy
+  report:
+    - macro_f1
+    - accuracy_returned
+    - final_accuracy
+    - abstention_rate
+    - coverage
+    - set_coverage
+    - average_set_size
+    - singleton_rate
+    - mean_turns
+    - clarification_rate
+    - mean_latency_ms
+    - total_conflict_rate
+    - llm_calls
+    - response_cache_hits
+    - input_tokens
+    - output_tokens
+    - faithfulness_rate
+    - commitment_belief_consistency_pass_rate
+    - uncertainty_reduction_pass_rate
+    - gold_belief_monotonicity_pass_rate
+    - faithfulness_validated_n
+    - risk_coverage_auc
+    - accuracy_coverage_auc
+    - burden_coverage_auc
+    - belief_response_alignment
+    - evidence_informativeness
+    - scope_responsiveness
+  paired_bootstrap_samples: 10000
+  confidence_level: 0.95
+  significance_test: exact_mcnemar
+  multiple_comparison_correction: holm

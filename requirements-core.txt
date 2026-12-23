@@ -1,0 +1,15 @@
+# Reproducible benchmark and statistical-analysis stack (Python 3.11).
+numpy>=1.26,<3
+pandas>=2.1,<3
+scipy>=1.11,<2
+scikit-learn>=1.4,<2
+statsmodels>=0.14,<1
+datasets>=2.18,<5
+sentence-transformers>=3,<6
+torch>=2.2,<3
+transformers>=4.40,<6
+tqdm>=4.66,<5
+# Available for legacy or optional conformal experiments. The active V4 B4
+# path uses the in-repository LAC implementation in src/experiments/baselines.py.
+mapie>=1,<2
+pyyaml>=6,<7

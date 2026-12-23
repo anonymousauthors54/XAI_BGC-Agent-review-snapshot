@@ -1,0 +1,60 @@
+{
+    "FlightInfo": [
+        "flight",
+        "flight_no",
+        "airline",
+        "flight+airline",
+        "aircraft",
+        "meal",
+        "restriction"
+    ],
+    "FlightCost": [
+        "airfare",
+        "cheapest",
+        "flight+airfare"
+    ],
+    "FlightTime": [
+        "flight_time",
+        "airfare+flight_time"
+    ],
+    "AirportService": [
+        "airport",
+        "ground_service",
+        "ground_fare",
+        "ground_service+ground_fare"
+    ],
+    "Other": [
+        "abbreviation",
+        "day_name",
+        "city",
+        "distance",
+        "quantity",
+        "capacity",
+        "aircraft+flight+flight_no",
+        "airline+flight_no"
+    ],
+    "flight": [],
+    "flight_no": [],
+    "airline": [],
+    "flight+airline": [],
+    "aircraft": [],
+    "meal": [],
+    "restriction": [],
+    "airfare": [],
+    "cheapest": [],
+    "flight+airfare": [],
+    "flight_time": [],
+    "airfare+flight_time": [],
+    "airport": [],
+    "ground_service": [],
+    "ground_fare": [],
+    "ground_service+ground_fare": [],
+    "abbreviation": [],
+    "day_name": [],
+    "city": [],
+    "distance": [],
+    "quantity": [],
+    "capacity": [],
+    "aircraft+flight+flight_no": [],
+    "airline+flight_no": []
+}

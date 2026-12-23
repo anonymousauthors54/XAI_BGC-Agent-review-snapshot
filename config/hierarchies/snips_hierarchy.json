@@ -1,0 +1,22 @@
+{
+    "Entertainment": [
+        "PlayMusic",
+        "SearchCreativeWork",
+        "SearchScreeningEvent"
+    ],
+    "PlayMusic": [],
+    "SearchCreativeWork": [],
+    "SearchScreeningEvent": [],
+    "Travel": [
+        "BookRestaurant",
+        "GetWeather"
+    ],
+    "BookRestaurant": [],
+    "GetWeather": [],
+    "Utilities": [
+        "RateBook",
+        "AddToPlaylist"
+    ],
+    "RateBook": [],
+    "AddToPlaylist": []
+}

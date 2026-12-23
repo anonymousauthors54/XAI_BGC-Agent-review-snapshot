@@ -1,0 +1,42 @@
+# Credentials and local deployment settings
+.env
+.env.*
+!.env.example
+.streamlit/secrets.toml
+.streamlit/secrets.*.toml
+!.streamlit/secrets.toml.example
+
+# Generated research data and model files
+outputs/
+/analysis/
+.cache/
+*.csv
+*.jsonl
+*.parquet
+*.pkl
+*.pt
+*.pth
+*.tar
+*.tar.gz
+*.zip
+
+# Python and notebook build artefacts
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+.ipynb_checkpoints/
+
+# Local/editor files
+.venv/
+venv/
+.vscode/
+.idea/
+*.log
+*.aux
+*.fdb_latexmk
+*.fls
+*.out
+*.synctex.gz
+*.swp
+.DS_Store

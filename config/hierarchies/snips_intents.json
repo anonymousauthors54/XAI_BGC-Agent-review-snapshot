@@ -1,0 +1,12 @@
+{
+    "Entertainment": "Intents related to entertainment and media.",
+    "PlayMusic": "Play music on a connected device.",
+    "SearchCreativeWork": "Search for a movie, book, or song.",
+    "SearchScreeningEvent": "Find showtimes and screening events for movies.",
+    "Travel": "Intents related to travel and weather services.",
+    "BookRestaurant": "Make a reservation at a restaurant.",
+    "GetWeather": "Get the weather forecast for a location.",
+    "Utilities": "General intents for utility-related requests.",
+    "RateBook": "Rate a book that has been read or reviewed.",
+    "AddToPlaylist": "Add a song to a playlist for future listening."
+}
